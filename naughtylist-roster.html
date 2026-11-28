@@ -196,7 +196,7 @@
   <div class="stats">
     <div class="stat"><b id="s-signups">–</b><span>Signups</span></div>
     <div class="stat"><b id="s-parties">–</b><span>BSide RSVPs</span></div>
-    <div class="stat gold"><b id="s-guests">–</b><span>Total Guests</span></div>
+    <div class="stat gold"><b id="s-guests">–</b><span>Total RSVPs</span></div>
   </div>
 
   <div class="toolbar">
@@ -240,7 +240,7 @@
 
   function row(p, i, showParty) {
     var party = showParty
-      ? '<span class="party">' + p.guests + (p.guests === 1 ? ' guest' : ' guests') + '</span>'
+      ? '<span class="party">' + p.guests + (p.guests === 1 ? ' RSVP' : ' RSVPs') + '</span>'
       : '<span class="party none">No RSVP</span>';
     return '<li><span class="num">' + (i + 1) + '</span>' +
       '<span class="name">' + esc(p.first) + ' <span class="last">' + esc(p.last) + '</span></span>' +
@@ -256,7 +256,7 @@
     var others = match.filter(function (p) { return p.rsvp !== 'Yes'; });
     var goingGuests = going.reduce(function (n, p) { return n + p.guests; }, 0);
 
-    var html = '<h2>BSide at Ten10 Brewing &middot; 11/27 <small>' + going.length + (going.length === 1 ? ' RSVP' : ' RSVPs') + ' &middot; ' + goingGuests + (goingGuests === 1 ? ' guest' : ' guests') + '</small></h2>';
+    var html = '<h2>BSide at Ten10 Brewing &middot; 11/27 <small>' + going.length + (going.length === 1 ? ' RSVP' : ' RSVPs') + ' &middot; ' + goingGuests + ' total' + '</small></h2>';
     html += going.length
       ? '<ol>' + going.map(function (p, i) { return row(p, i, true); }).join('') + '</ol>'
       : '<div class="empty">' + (q ? 'No RSVPs match that name.' : 'No RSVPs yet.') + '</div>';
