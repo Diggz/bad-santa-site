@@ -24,7 +24,7 @@
     { label: 'Lore', url: '#lore', anchor: true },
     { label: 'The Elves', url: '#elves', anchor: true },
     { label: 'The Naughty List', url: '/thenaughtylist' },
-    { label: 'BSAE Merch', url: 'https://diggzstore.com/collections/bad-santa', external: true }
+    { label: 'BSAE Merch', url: 'https://store.badsantaandtheangryelves.com', external: true }
   ];
 
   /* --- Build desktop nav links --- */
@@ -74,7 +74,6 @@
 
   /* --- Footer HTML --- */
   var footer = '<footer>'
-    + '<div class="creed">Living in the Presents. Christmas every day. Don\'t be a dick.</div>'
     + '<div class="footer-links">'
     + '<a href="https://www.facebook.com/BadSantaandTheAngryElves" target="_blank">Facebook</a>'
     + '<a href="https://www.instagram.com/badsantaandtheangryelves/" target="_blank">Instagram</a>'
