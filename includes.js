@@ -21,7 +21,6 @@
 
   /* --- Nav items --- */
   var navItems = [
-    { label: 'Lore', url: '#lore', anchor: true },
     { label: 'The Elves', url: '#elves', anchor: true },
     { label: 'The Naughty List', url: '/thenaughtylist' },
     { label: 'BSAE Merch', url: 'https://store.badsantaandtheangryelves.com', external: true }
