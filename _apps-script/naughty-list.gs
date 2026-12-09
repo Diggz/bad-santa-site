@@ -21,8 +21,14 @@
 var SPREADSHEET_ID = '196qv6zPh3_lbZ1LE4sS_yTdVLPeOM8G5NNAgTcJUAt0';
 var SHEET_NAME = 'Naughty List';
 var MIN_FILL_MS = 2500;
-// BSide at Ten10 Brewing RSVPs close at midnight at the end of Thursday 11/26/2026, Eastern (Fri 11/27 05:00 UTC).
-var RSVP_DEADLINE = Date.UTC(2026, 10, 27, 5, 0, 0);
+// Show RSVPs (free admission). Each closes at midnight Eastern at the end of the day
+// before the show. col = 1-based sheet column of the RSVP Yes/No; guests go in col + 1.
+// Keep in sync with SHOWS in thenaughtylist.html.
+var SHOWS = [
+  { key: 'gp', name: 'The Green Parrot', date: '12/18', closes: Date.UTC(2026, 11, 18, 5, 0, 0), col: 16 }, // P, Q
+  { key: 'll', name: 'The Lucky Lure',   date: '12/20', closes: Date.UTC(2026, 11, 20, 5, 0, 0), col: 18 }  // R, S
+];
+var LAST_COL = 19; // S
 
 // Keep this in sync with the SMS checkbox text on naughty-list.html.
 // It's saved with every SMS opt-in as a record of what the person agreed to.
@@ -37,7 +43,13 @@ var SMS_CONSENT_TEXT =
 // Timestamp | First Name | Last Name | Email | Phone | SMS Opt-In | Marketing Opt-In |
 // SMS Consent Language Shown | Source Page | Referrer | User Agent |
 // RSVP: BSide @ Ten10 Brewing 11/27/2026 | Guests (incl. self) |
-// Christmas Wish | Note to Bad Santa
+// Christmas Wish | Note to Bad Santa |
+// RSVP: Green Parrot 12/18/2026 | Green Parrot Guests (incl. self) |
+// RSVP: Lucky Lure 12/20/2026 | Lucky Lure Guests (incl. self)
+//
+// BSide columns (L, M) are no longer written by the form; on an update they keep
+// whatever was there. A show RSVP that's already Yes stays Yes if the person
+// re-submits without that box checked (edit the sheet by hand to cancel one).
 
 function doPost(e) {
   try {
@@ -71,15 +83,20 @@ function doPost(e) {
     var phoneDigits = phoneRaw.replace(/\D/g, '');
     var sms = p.smsOptIn === 'yes';
     var marketing = p.marketing === 'yes' ? 'yes' : (p.marketing === 'no' ? 'no' : '');
-    // Show RSVP. Blank if the page didn't send it (older cached page).
-    var rsvp = p.rsvp === 'yes' ? 'Yes' : (p.rsvp === 'no' ? 'No' : '');
-    var guests = '';
-    if (rsvp === 'Yes' && Date.now() >= RSVP_DEADLINE) {
-      return json_({ ok: false, error: 'RSVPs for BSide at Ten10 Brewing closed at midnight on 11/26. Uncheck the RSVP box to still join the Naughty List.' });
-    }
-    if (rsvp === 'Yes') {
-      guests = Math.floor(Number(p.guests));
-      if (!(guests >= 1 && guests <= 4)) return json_({ ok: false, error: 'Please pick 1 to 4 guests, including yourself.' });
+    // Show RSVPs. Blank if the page didn't send them (older cached page).
+    var rsvps = {};
+    for (var si = 0; si < SHOWS.length; si++) {
+      var sh = SHOWS[si];
+      var v = p['rsvp_' + sh.key];
+      var r = { rsvp: v === 'yes' ? 'Yes' : (v === 'no' ? 'No' : ''), guests: '' };
+      if (r.rsvp === 'Yes' && Date.now() >= sh.closes) {
+        return json_({ ok: false, error: 'RSVPs for ' + sh.name + ' are closed. Uncheck that show to still join the Naughty List.' });
+      }
+      if (r.rsvp === 'Yes') {
+        r.guests = Math.floor(Number(p['guests_' + sh.key]));
+        if (!(r.guests >= 1 && r.guests <= 4)) return json_({ ok: false, error: 'Please pick 1 to 4 people for ' + sh.name + ', including yourself.' });
+      }
+      rsvps[sh.key] = r;
     }
 
     if (!first || !last) return json_({ ok: false, error: 'Please enter your first and last name.' });
@@ -106,11 +123,15 @@ function doPost(e) {
       clean_(p.page, 300),
       clean_(p.referrer, 300),
       clean_(p.ua, 300),
-      rsvp,
-      guests,
+      '', // L: BSide RSVP (closed; kept from the existing row on update)
+      '', // M: BSide guests
       clean_(p.wish, 200),
       cleanNote_(p.note, 1000)
     ];
+    SHOWS.forEach(function (sh) {
+      row[sh.col - 1] = rsvps[sh.key].rsvp;
+      row[sh.col] = rsvps[sh.key].guests;
+    });
 
     var lock = LockService.getScriptLock();
     lock.waitLock(10000);
@@ -119,6 +140,16 @@ function doPost(e) {
       var sheet = ss.getSheetByName(SHEET_NAME) || ss.getSheets()[0];
       var existing = sheet.getRange('D:D').createTextFinder(email).matchEntireCell(true).findNext();
       if (existing && existing.getRow() > 1) {
+        var old = sheet.getRange(existing.getRow(), 1, 1, LAST_COL).getValues()[0];
+        row[11] = old[11]; // keep BSide RSVP
+        row[12] = old[12];
+        SHOWS.forEach(function (sh) {
+          // Don't let a later signup (or an old cached page) wipe an existing Yes.
+          if (row[sh.col - 1] !== 'Yes' && old[sh.col - 1] === 'Yes') {
+            row[sh.col - 1] = old[sh.col - 1];
+            row[sh.col] = old[sh.col];
+          }
+        });
         sheet.getRange(existing.getRow(), 1, 1, row.length).setValues([row]);
       } else {
         sheet.appendRow(row);
@@ -149,12 +180,17 @@ function doGet(e) {
     for (var i = 1; i < values.length; i++) {
       var r = values[i];
       if (!r[1] && !r[2]) continue;
-      people.push({
+      var person = {
         first: String(r[1] || ''),
         last: String(r[2] || ''),
         rsvp: String(r[11] || ''),
         guests: Number(r[12]) || 0
+      };
+      SHOWS.forEach(function (sh) {
+        person['rsvp_' + sh.key] = String(r[sh.col - 1] || '');
+        person['guests_' + sh.key] = Number(r[sh.col]) || 0;
       });
+      people.push(person);
     }
     return json_({ ok: true, updated: new Date().toISOString(), people: people });
   }

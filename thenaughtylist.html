@@ -309,6 +309,18 @@
     .cd-unit { flex: 1; min-width: 0; }
   }
 
+  .rsvp-head {
+    float: left; width: 100%; padding: 0;
+    font-family: 'Oswald', sans-serif; font-weight: 700; font-size: 18px;
+    letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); text-align: center;
+  }
+  .rsvp-head + * { clear: both; }
+  .rsvp-sub { text-align: center; font-size: 16px; color: var(--bone-dim); font-style: italic; margin: 6px 0 4px; }
+  .rsvp-show { padding: 14px 0; border-bottom: 1px solid rgba(212, 168, 74, 0.25); }
+  .rsvp-show:last-of-type { border-bottom: none; }
+  .rsvp-show .guests { margin-top: 10px; }
+  .rsvp-show.closed .choice, .rsvp-show.closed .guests { opacity: 0.35; pointer-events: none; }
+  .rsvp-show.closed .rsvp-when { color: var(--gold); opacity: 1; }
   .guests-note {
     margin-top: 10px;
     font-size: 15px;
@@ -435,36 +447,49 @@
     <form id="naughty-form" novalidate>
       <p class="card-intro">Fill in the form and the Elves will make sure you hear about every show first. Being bad has never been this easy.</p>
 
-      <!-- SHOW RSVP — hidden, reuse for future show
+      <!-- SHOW RSVP: free admission for Green Parrot 12/18 and Lucky Lure 12/20 -->
       <fieldset class="show-rsvp" id="rsvp-set">
-        <div class="rsvp-countdown" id="rsvp-countdown" aria-live="off">
-          <span class="cd-label">RSVPs close Thu 11/26 at midnight</span>
-          <div class="cd-clock" role="timer" aria-label="Time left to RSVP">
-            <div class="cd-unit"><b id="cd-d">0</b><span>Days</span></div>
-            <div class="cd-unit"><b id="cd-h">00</b><span>Hrs</span></div>
-            <div class="cd-unit"><b id="cd-m">00</b><span>Min</span></div>
-            <div class="cd-unit"><b id="cd-s">00</b><span>Sec</span></div>
-          </div>
-        </div>
-        <p class="rsvp-closed" id="rsvp-closed" hidden>RSVPs for BSide at Ten10 Brewing are closed. You can still join the Naughty List for future shows!</p>
-        <label class="choice" for="rsvp">
-          <input type="checkbox" id="rsvp" name="rsvp" value="yes" checked>
-          <span>
-            <span class="choice-title">RSVP to BSide at Ten10 Brewing 11/27/2026</span>
-          </span>
-        </label>
-        <div class="guests" id="guests-wrap">
-          <label class="lbl" for="guests">Total number of RSVPs (including yourself)</label>
-          <select id="guests" name="guests">
+        <span id="rsvp" style="position:relative;top:-90px;"></span>
+        <legend class="rsvp-head">RSVP for Free Admission</legend>
+        <p class="rsvp-sub">Check one show or both. Your name goes on the door list.</p>
+        <div class="rsvp-show" id="show-gp">
+          <label class="choice" for="rsvp-gp">
+            <input type="checkbox" id="rsvp-gp" name="rsvp-gp" value="yes">
+            <span>
+              <span class="choice-title">The Green Parrot &middot; Casselberry &middot; Fri 12/18/2026</span>
+              <span class="choice-fine rsvp-when" id="when-gp">RSVPs close Thu 12/17 at midnight</span>
+            </span>
+          </label>
+          <div class="guests disabled" id="guests-wrap-gp">
+            <label class="lbl" for="guests-gp">Total number of RSVPs (including yourself)</label>
+            <select id="guests-gp" name="guests-gp" disabled>
             <option value="1" selected>1</option>
             <option value="2">2</option>
             <option value="3">3</option>
             <option value="4">4</option>
           </select>
-          <p class="guests-note">Max 4 people per RSVP. Please create another RSVP if you have more than 4 people in your party.</p>
+          </div>
         </div>
+        <div class="rsvp-show" id="show-ll">
+          <label class="choice" for="rsvp-ll">
+            <input type="checkbox" id="rsvp-ll" name="rsvp-ll" value="yes">
+            <span>
+              <span class="choice-title">The Lucky Lure &middot; Orlando &middot; Sun 12/20/2026</span>
+              <span class="choice-fine rsvp-when" id="when-ll">RSVPs close Sat 12/19 at midnight</span>
+            </span>
+          </label>
+          <div class="guests disabled" id="guests-wrap-ll">
+            <label class="lbl" for="guests-ll">Total number of RSVPs (including yourself)</label>
+            <select id="guests-ll" name="guests-ll" disabled>
+            <option value="1" selected>1</option>
+            <option value="2">2</option>
+            <option value="3">3</option>
+            <option value="4">4</option>
+          </select>
+          </div>
+        </div>
+        <p class="guests-note">Max 4 people per RSVP. Please create another RSVP if you have more than 4 people in your party.</p>
       </fieldset>
-      -->
 
       <div class="row">
         <div class="field" data-field="firstName">
@@ -617,42 +642,38 @@
       : '(required for text alerts)';
   });
 
-  /* Grey out guest count when RSVP is unchecked */
-  var rsvpBox = document.getElementById('rsvp');
-  var guestsSel = document.getElementById('guests');
-  var guestsWrap = document.getElementById('guests-wrap');
-  function syncGuests() {
-    if (!guestsSel || !rsvpBox) return;
-    guestsSel.disabled = !rsvpBox.checked;
-    guestsWrap.classList.toggle('disabled', !rsvpBox.checked);
+  /* Show RSVPs. Each closes at midnight Eastern at the end of the day before the show
+     (keep in sync with SHOWS in the Apps Script). */
+  var SHOWS = [
+    { key: 'gp', slug: 'green-parrot', name: 'The Green Parrot', date: '12/18', closes: Date.UTC(2026, 11, 18, 5, 0, 0) },
+    { key: 'll', slug: 'lucky-lure',   name: 'The Lucky Lure',   date: '12/20', closes: Date.UTC(2026, 11, 20, 5, 0, 0) }
+  ];
+  var wanted = (new URLSearchParams(window.location.search).get('rsvp') || '').toLowerCase();
+  SHOWS.forEach(function (sh) {
+    sh.box = document.getElementById('rsvp-' + sh.key);
+    sh.sel = document.getElementById('guests-' + sh.key);
+    sh.wrap = document.getElementById('guests-wrap-' + sh.key);
+    sh.sync = function () {
+      sh.sel.disabled = !sh.box.checked;
+      sh.wrap.classList.toggle('disabled', !sh.box.checked);
+    };
+    sh.close = function () {
+      sh.box.checked = false;
+      sh.box.disabled = true;
+      document.getElementById('show-' + sh.key).classList.add('closed');
+      document.getElementById('when-' + sh.key).textContent = 'RSVPs for this show are closed.';
+      sh.sync();
+    };
+    sh.box.addEventListener('change', sh.sync);
+    if (wanted && (wanted === sh.slug || wanted === 'both')) sh.box.checked = true;
+    if (Date.now() >= sh.closes) sh.close();
+    else setTimeout(sh.close, Math.min(sh.closes - Date.now(), 2147483647));
+    sh.sync();
+  });
+  if (wanted) {
+    var rs = document.getElementById('rsvp-set');
+    if (rs) setTimeout(function () { rs.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 300);
   }
-  if (rsvpBox) { rsvpBox.addEventListener('change', syncGuests); syncGuests(); }
-
-  /* RSVP deadline: end of Thursday 11/26/2026, midnight Eastern (Fri 11/27 05:00 UTC) */
-  var RSVP_DEADLINE = Date.UTC(2026, 10, 27, 5, 0, 0);
-  var cdBox = document.getElementById('rsvp-countdown');
-  var cdTimer = null;
-  function pad(n) { return (n < 10 ? '0' : '') + n; }
-  function closeRsvp() {
-    if (cdTimer) clearInterval(cdTimer);
-    if (cdBox) cdBox.hidden = true;
-    var rc = document.getElementById('rsvp-closed'); if (rc) rc.hidden = false;
-    var rs = document.getElementById('rsvp-set'); if (rs) rs.classList.add('closed');
-    if (rsvpBox) { rsvpBox.checked = false; rsvpBox.disabled = true; }
-    syncGuests();
-  }
-  function tick() {
-    var left = RSVP_DEADLINE - Date.now();
-    if (left <= 0) { closeRsvp(); return; }
-    var sec = Math.floor(left / 1000);
-    document.getElementById('cd-d').textContent = Math.floor(sec / 86400);
-    document.getElementById('cd-h').textContent = pad(Math.floor(sec % 86400 / 3600));
-    document.getElementById('cd-m').textContent = pad(Math.floor(sec % 3600 / 60));
-    document.getElementById('cd-s').textContent = pad(sec % 60);
-    cdBox.classList.toggle('urgent', left < 3 * 3600 * 1000);
-  }
-  tick();
-  if (Date.now() < RSVP_DEADLINE) cdTimer = setInterval(tick, 1000);
 
   /* Character counter for the note */
   var noteBox = document.getElementById('note');
@@ -699,10 +720,11 @@
   function showThanks(firstName) {
     form.style.display = 'none';
     document.getElementById('thanks-name').textContent = firstName || 'friend';
-    if (rsvpBox && rsvpBox.checked) {
-      var n = Number(guestsSel.value);
-      document.getElementById('thanks-rsvp').textContent =
-        ' See you at BSide at Ten10 Brewing on 11/27, party of ' + n + '!';
+    var going = SHOWS.filter(function (sh) { return sh.box.checked; }).map(function (sh) {
+      return sh.name + ' on ' + sh.date + ' (party of ' + Number(sh.sel.value) + ')';
+    });
+    if (going.length) {
+      document.getElementById('thanks-rsvp').textContent = ' See you at ' + going.join(' and ') + '!';
     }
     document.getElementById('thanks').classList.add('show');
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -733,8 +755,10 @@
     data.append('phone', val('phone'));
     data.append('smsOptIn', sms.checked ? 'yes' : 'no');
     data.append('marketing', form.querySelector('input[name="marketing"]:checked').value);
-    data.append('rsvp', (rsvpBox && rsvpBox.checked) ? 'yes' : 'no');
-    data.append('guests', (rsvpBox && rsvpBox.checked && guestsSel) ? guestsSel.value : '');
+    SHOWS.forEach(function (sh) {
+      data.append('rsvp_' + sh.key, sh.box.checked ? 'yes' : 'no');
+      data.append('guests_' + sh.key, sh.box.checked ? sh.sel.value : '');
+    });
     data.append('wish', val('wish'));
     data.append('note', noteBox.value.trim());
     data.append('website', document.getElementById('website').value); /* honeypot */

@@ -171,10 +171,14 @@
     h2 { flex-direction: column; align-items: flex-start; gap: 4px; }
   }
 
+  .shows { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+  .shows .btn { flex: 1; }
+  .shows .btn.on { background: var(--gold); color: #0a0a0a; border-color: var(--gold); }
+
   /* Printable door list */
   @media print {
     body { background: #fff; color: #000; padding: 0; }
-    .toolbar, .meta .live { display: none; }
+    .toolbar, .shows, .meta .live { display: none; }
     .stat { background: #fff; border: 1px solid #999; }
     .stat span, .num, .meta, h2 small { color: #444; }
     h2 { color: #000; border-bottom-color: #000; }
@@ -195,9 +199,11 @@
 
   <div class="stats">
     <div class="stat"><b id="s-signups">–</b><span>Signups</span></div>
-    <div class="stat"><b id="s-parties">–</b><span>BSide RSVPs</span></div>
+    <div class="stat"><b id="s-parties">–</b><span id="s-parties-lbl">RSVPs</span></div>
     <div class="stat gold"><b id="s-guests">–</b><span>Total RSVPs</span></div>
   </div>
+
+  <div class="shows" id="shows"></div>
 
   <div class="toolbar">
     <input class="search" id="search" type="search" placeholder="Search names…" autocomplete="off">
@@ -217,6 +223,37 @@
   var ENDPOINT = 'https://script.google.com/macros/s/AKfycbyGKtzYbz_8sSbxTsoNddHdBARxmZ8C-oSIHX1LD_QFa27z4ljGOjBQbMZg8wCJR56cBg/exec';
   var KEY = 'Oh6aXB9IoYaxHqTz3tO8WrlbdkSp';
   var AUTO_REFRESH_MS = 60000;
+
+  /* Door lists. f = field prefix in the feed ('' is the old BSide columns). */
+  var SHOWS = [
+    { id: 'gp', label: 'Green Parrot 12/18', title: 'The Green Parrot &middot; 12/18', short: 'Green Parrot', f: '_gp', day: Date.UTC(2026, 11, 19, 5) },
+    { id: 'll', label: 'Lucky Lure 12/20', title: 'The Lucky Lure &middot; 12/20', short: 'Lucky Lure', f: '_ll', day: Date.UTC(2026, 11, 21, 5) },
+    { id: 'bs', label: 'BSide 11/27', title: 'BSide at Ten10 Brewing &middot; 11/27', short: 'BSide', f: '', day: Date.UTC(2026, 10, 28, 5) }
+  ];
+  /* Default to the next show that hasn't happened yet (or the last one). */
+  var cur = SHOWS.filter(function (s) { return s.id !== 'bs' && Date.now() < s.day; })[0] || SHOWS[1];
+  var showsEl = document.getElementById('shows');
+  function drawTabs() {
+    showsEl.innerHTML = SHOWS.map(function (s) {
+      return '<button type="button" class="btn' + (s === cur ? ' on' : '') + '" data-id="' + s.id + '">' + s.label + '</button>';
+    }).join('');
+  }
+  showsEl.addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-id]');
+    if (!b) return;
+    cur = SHOWS.filter(function (s) { return s.id === b.getAttribute('data-id'); })[0];
+    drawTabs(); stats(); render();
+  });
+  drawTabs();
+  function going(p) { return p['rsvp' + cur.f] === 'Yes'; }
+  function party(p) { return Number(p['guests' + cur.f]) || 0; }
+  function stats() {
+    var rsvps = people.filter(going);
+    document.getElementById('s-signups').textContent = people.length;
+    document.getElementById('s-parties').textContent = rsvps.length;
+    document.getElementById('s-parties-lbl').textContent = cur.short + ' RSVPs';
+    document.getElementById('s-guests').textContent = rsvps.reduce(function (n, p) { return n + party(p); }, 0);
+  }
 
   var people = [];
   var search = document.getElementById('search');
@@ -240,7 +277,7 @@
 
   function row(p, i, showParty) {
     var party = showParty
-      ? '<span class="party">' + p.guests + (p.guests === 1 ? ' RSVP' : ' RSVPs') + '</span>'
+      ? '<span class="party">' + party(p) + (party(p) === 1 ? ' RSVP' : ' RSVPs') + '</span>'
       : '<span class="party none">No RSVP</span>';
     return '<li><span class="num">' + (i + 1) + '</span>' +
       '<span class="name">' + esc(p.first) + ' <span class="last">' + esc(p.last) + '</span></span>' +
@@ -252,13 +289,13 @@
     var match = people.filter(function (p) {
       return !q || (p.first + ' ' + p.last).toLowerCase().indexOf(q) !== -1;
     });
-    var going = match.filter(function (p) { return p.rsvp === 'Yes'; });
-    var others = match.filter(function (p) { return p.rsvp !== 'Yes'; });
-    var goingGuests = going.reduce(function (n, p) { return n + p.guests; }, 0);
+    var yes = match.filter(going);
+    var others = match.filter(function (p) { return !going(p); });
+    var goingGuests = yes.reduce(function (n, p) { return n + party(p); }, 0);
 
-    var html = '<h2>BSide at Ten10 Brewing &middot; 11/27 <small>' + going.length + (going.length === 1 ? ' RSVP' : ' RSVPs') + ' &middot; ' + goingGuests + ' total' + '</small></h2>';
-    html += going.length
-      ? '<ol>' + going.map(function (p, i) { return row(p, i, true); }).join('') + '</ol>'
+    var html = '<h2>' + cur.title + ' <small>' + yes.length + (yes.length === 1 ? ' RSVP' : ' RSVPs') + ' &middot; ' + goingGuests + ' total' + '</small></h2>';
+    html += yes.length
+      ? '<ol>' + yes.map(function (p, i) { return row(p, i, true); }).join('') + '</ol>'
       : '<div class="empty">' + (q ? 'No RSVPs match that name.' : 'No RSVPs yet.') + '</div>';
 
     if (others.length) {
@@ -277,13 +314,14 @@
       .then(function (res) {
         if (!res || !res.ok) throw new Error((res && res.error) || 'Could not load the list.');
         people = (res.people || []).map(function (p) {
-          return { first: nice(p.first), last: nice(p.last), rsvp: p.rsvp, guests: Number(p.guests) || 0 };
+          var o = { first: nice(p.first), last: nice(p.last) };
+          SHOWS.forEach(function (s) {
+            o['rsvp' + s.f] = p['rsvp' + s.f] || '';
+            o['guests' + s.f] = Number(p['guests' + s.f]) || 0;
+          });
+          return o;
         }).sort(byLast);
-
-        var rsvps = people.filter(function (p) { return p.rsvp === 'Yes'; });
-        document.getElementById('s-signups').textContent = people.length;
-        document.getElementById('s-parties').textContent = rsvps.length;
-        document.getElementById('s-guests').textContent = rsvps.reduce(function (n, p) { return n + p.guests; }, 0);
+        stats();
 
         var t = new Date(res.updated || Date.now());
         document.getElementById('meta').innerHTML = 'Updated ' +
