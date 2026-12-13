@@ -174,6 +174,8 @@
   .shows { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
   .shows .btn { flex: 1; }
   .shows .btn.on { background: var(--gold); color: #0a0a0a; border-color: var(--gold); }
+  .shows .btn { padding: 11px 12px; }
+  .pills { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
 
   /* Printable door list */
   @media print {
@@ -230,29 +232,43 @@
     { id: 'll', label: 'Lucky Lure 12/20', title: 'The Lucky Lure &middot; 12/20', short: 'Lucky Lure', f: '_ll', day: Date.UTC(2026, 11, 21, 5) },
     { id: 'bs', label: 'BSide 11/27', title: 'BSide at Ten10 Brewing &middot; 11/27', short: 'BSide', f: '', day: Date.UTC(2026, 10, 28, 5) }
   ];
-  /* Default to the next show that hasn't happened yet (or the last one). */
-  var cur = SHOWS.filter(function (s) { return s.id !== 'bs' && Date.now() < s.day; })[0] || SHOWS[1];
+  /* "All" tab: everyone, with an RSVP pill for each show they signed up for. */
+  var ALL = { id: 'all', label: 'All Shows', title: 'All RSVPs', short: 'People w/ RSVPs', all: true };
+  var TABS = [ALL].concat(SHOWS);
+  /* Open on All, or on a show via ?show=gp / ll / bs. */
+  var want = (location.search.match(/[?&]show=([a-z]+)/) || [])[1];
+  var cur = TABS.filter(function (s) { return s.id === want; })[0] || ALL;
   var showsEl = document.getElementById('shows');
   function drawTabs() {
-    showsEl.innerHTML = SHOWS.map(function (s) {
+    showsEl.innerHTML = TABS.map(function (s) {
       return '<button type="button" class="btn' + (s === cur ? ' on' : '') + '" data-id="' + s.id + '">' + s.label + '</button>';
     }).join('');
   }
   showsEl.addEventListener('click', function (e) {
     var b = e.target.closest('button[data-id]');
     if (!b) return;
-    cur = SHOWS.filter(function (s) { return s.id === b.getAttribute('data-id'); })[0];
+    var next = TABS.filter(function (s) { return s.id === b.getAttribute('data-id'); })[0];
+    if (!next) return;
+    cur = next;
     drawTabs(); stats(); render();
   });
   drawTabs();
-  function going(p) { return p['rsvp' + cur.f] === 'Yes'; }
-  function party(p) { return Number(p['guests' + cur.f]) || 0; }
+
+  function goingTo(p, s) { return p['rsvp' + s.f] === 'Yes'; }
+  function sizeAt(p, s) { return goingTo(p, s) ? (Number(p['guests' + s.f]) || 0) : 0; }
+  function showsFor(p) { return SHOWS.filter(function (s) { return goingTo(p, s); }); }
+  function going(p) { return cur.all ? showsFor(p).length > 0 : goingTo(p, cur); }
+  function partyOf(p) {
+    return cur.all
+      ? SHOWS.reduce(function (n, s) { return n + sizeAt(p, s); }, 0)
+      : sizeAt(p, cur);
+  }
   function stats() {
     var rsvps = people.filter(going);
     document.getElementById('s-signups').textContent = people.length;
     document.getElementById('s-parties').textContent = rsvps.length;
-    document.getElementById('s-parties-lbl').textContent = cur.short + ' RSVPs';
-    document.getElementById('s-guests').textContent = rsvps.reduce(function (n, p) { return n + party(p); }, 0);
+    document.getElementById('s-parties-lbl').textContent = cur.all ? 'People w/ RSVPs' : cur.short + ' RSVPs';
+    document.getElementById('s-guests').textContent = rsvps.reduce(function (n, p) { return n + partyOf(p); }, 0);
   }
 
   var people = [];
@@ -274,14 +290,22 @@
   function byLast(a, b) {
     return (a.last + ' ' + a.first).toLowerCase().localeCompare((b.last + ' ' + b.first).toLowerCase());
   }
+  function pill(n, prefix) {
+    return '<span class="party">' + (prefix ? esc(prefix) + ' &middot; ' : '') + n + (prefix ? '' : (n === 1 ? ' RSVP' : ' RSVPs')) + '</span>';
+  }
 
-  function row(p, i, showParty) {
-    var party = showParty
-      ? '<span class="party">' + party(p) + (party(p) === 1 ? ' RSVP' : ' RSVPs') + '</span>'
-      : '<span class="party none">No RSVP</span>';
+  function row(p, i, isGoing) {
+    var badge;
+    if (!isGoing) {
+      badge = '<span class="party none">No RSVP</span>';
+    } else if (cur.all) {
+      badge = '<span class="pills">' + showsFor(p).map(function (s) { return pill(sizeAt(p, s), s.short); }).join('') + '</span>';
+    } else {
+      badge = pill(sizeAt(p, cur));
+    }
     return '<li><span class="num">' + (i + 1) + '</span>' +
       '<span class="name">' + esc(p.first) + ' <span class="last">' + esc(p.last) + '</span></span>' +
-      party + '</li>';
+      badge + '</li>';
   }
 
   function render() {
@@ -291,9 +315,9 @@
     });
     var yes = match.filter(going);
     var others = match.filter(function (p) { return !going(p); });
-    var goingGuests = yes.reduce(function (n, p) { return n + party(p); }, 0);
+    var goingGuests = yes.reduce(function (n, p) { return n + partyOf(p); }, 0);
 
-    var html = '<h2>' + cur.title + ' <small>' + yes.length + (yes.length === 1 ? ' RSVP' : ' RSVPs') + ' &middot; ' + goingGuests + ' total' + '</small></h2>';
+    var html = '<h2>' + cur.title + ' <small>' + yes.length + (cur.all ? (yes.length === 1 ? ' person' : ' people') : (yes.length === 1 ? ' RSVP' : ' RSVPs')) + ' &middot; ' + goingGuests + ' total' + '</small></h2>';
     html += yes.length
       ? '<ol>' + yes.map(function (p, i) { return row(p, i, true); }).join('') + '</ol>'
       : '<div class="empty">' + (q ? 'No RSVPs match that name.' : 'No RSVPs yet.') + '</div>';
