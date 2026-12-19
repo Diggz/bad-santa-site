@@ -81,7 +81,7 @@
     + '<a href="buzz.html">Buzz</a>'
     + '<a href="/thenaughtylist">The Naughty List</a>'
     + '</div>'
-    + '<div class="copyright">Bad Santa and the Angry Elves &middot; Orlando, FL &middot; est. 2016 &middot; Smells Like Christmas Spirit 2026</div>'
+    + '<div class="copyright">Bad Santa and the Angry Elves &middot; Orlando, FL &middot; est. 2011 &middot; Smells Like Christmas Spirit 2026</div>'
     + '</footer>';
 
   /* --- Inject --- */
