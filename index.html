@@ -308,6 +308,43 @@
   .voice-src a { color: var(--bone-dim); text-decoration: none; border-bottom: 1px solid var(--line-strong); }
   .voice-src a:hover { color: var(--bone); }
 
+  /* ---------- PREMIERE VIDEO ---------- */
+  .premiere {
+    padding: 80px 40px;
+    border-bottom: 1px solid var(--line);
+    text-align: center;
+  }
+  .premiere .wrap { max-width: 1000px; margin: 0 auto; }
+  .premiere-kicker {
+    font-family: 'Oswald', sans-serif;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.24em;
+    font-size: 16px;
+    color: var(--gold);
+    margin-bottom: 14px;
+  }
+  .premiere h2.section-h { margin-bottom: 14px; }
+  .premiere-sub {
+    font-family: 'Oswald', sans-serif;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    font-size: clamp(14px, 1.6vw, 18px);
+    color: var(--bone-dim);
+    margin-bottom: 36px;
+  }
+  .premiere-sub .director { color: var(--bone); }
+  .premiere-video {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    background: #000;
+    border: 1px solid var(--line-strong);
+    box-shadow: 0 0 0 3px var(--blood-dark), 0 24px 60px rgba(0,0,0,0.6);
+  }
+  .premiere-video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  @media (max-width: 680px) { .premiere { padding: 60px 20px; } }
+
   /* ---------- MANIFESTO STRIP ---------- */
   .manifesto {
     background: var(--blood);
@@ -614,6 +651,18 @@
 <!-- MERCH STRIP -->
 <div class="manifesto">
   <p><a href="https://store.badsantaandtheangryelves.com" target="_blank" rel="noopener" class="manifesto-link">Get the latest BSAE Merch in our store</a></p>
+</div>
+
+<!-- WORLD PREMIERE: TOY IN THE BOX VIDEO -->
+<div class="premiere" id="video">
+  <div class="wrap">
+    <div class="premiere-kicker">&#9733; World Premiere &#9733;</div>
+    <h2 class="section-h">Toy in the <span class="accent">Box.</span></h2>
+    <div class="premiere-sub">2026 Official Music Video &middot; Directed by <span class="director">Jacob Bell</span></div>
+    <div class="premiere-video">
+      <iframe src="https://www.youtube-nocookie.com/embed/Ruc9qy0RNlc?rel=0" title="Bad Santa and the Angry Elves &ndash; Toy in the Box (2026 Official Music Video, directed by Jacob Bell)" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+    </div>
+  </div>
 </div>
 
 <!-- WHAT PEOPLE ARE SAYING -->
