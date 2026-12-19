@@ -310,17 +310,18 @@
 
   /* ---------- PREMIERE VIDEO ---------- */
   .premiere {
-    padding: 80px 40px;
+    padding: 80px 40px 90px;
     border-bottom: 1px solid var(--line);
     text-align: center;
   }
   .premiere .wrap { max-width: 1000px; margin: 0 auto; }
   .premiere-kicker {
     font-family: 'Oswald', sans-serif;
-    font-weight: 600;
+    font-weight: 700;
     text-transform: uppercase;
-    letter-spacing: 0.24em;
-    font-size: 16px;
+    letter-spacing: 0.2em;
+    font-size: clamp(22px, 3vw, 36px);
+    line-height: 1.1;
     color: var(--gold);
     margin-bottom: 14px;
   }
@@ -332,18 +333,58 @@
     letter-spacing: 0.14em;
     font-size: clamp(14px, 1.6vw, 18px);
     color: var(--bone-dim);
-    margin-bottom: 36px;
   }
   .premiere-sub .director { color: var(--bone); }
+
+  /* the "present": red wrapping paper + gold ribbon + bow */
+  .premiere-gift {
+    --wrap: 34px;
+    --ribbon: 38px;
+    position: relative;
+    margin-top: 140px;
+    padding: var(--wrap);
+    background:
+      repeating-linear-gradient(45deg, rgba(255,255,255,0.07) 0 10px, transparent 10px 22px),
+      linear-gradient(160deg, #d8323a 0%, var(--blood) 45%, var(--blood-dark) 100%);
+    border-radius: 6px;
+    box-shadow: inset 0 0 0 2px rgba(0,0,0,0.25), 0 28px 70px rgba(0,0,0,0.65);
+  }
+  /* ribbon bands (only show in the wrapping-paper border; the video covers the middle) */
+  .premiere-gift::before,
+  .premiere-gift::after {
+    content: '';
+    position: absolute;
+    z-index: 0;
+    background: linear-gradient(90deg, #8f6a1f 0%, #e9c46a 18%, #f6dc93 50%, #e9c46a 82%, #8f6a1f 100%);
+  }
+  .premiere-gift::before { top: 0; bottom: 0; left: 50%; width: var(--ribbon); transform: translateX(-50%); }
+  .premiere-gift::after {
+    left: 0; right: 0; top: 50%; height: var(--ribbon); transform: translateY(-50%);
+    background: linear-gradient(180deg, #8f6a1f 0%, #e9c46a 18%, #f6dc93 50%, #e9c46a 82%, #8f6a1f 100%);
+  }
   .premiere-video {
     position: relative;
+    z-index: 1;
     aspect-ratio: 16 / 9;
     background: #000;
-    border: 1px solid var(--line-strong);
-    box-shadow: 0 0 0 3px var(--blood-dark), 0 24px 60px rgba(0,0,0,0.6);
+    box-shadow: 0 0 0 2px rgba(0,0,0,0.45);
   }
   .premiere-video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-  @media (max-width: 680px) { .premiere { padding: 60px 20px; } }
+  .premiere-bow {
+    position: absolute;
+    z-index: 2;
+    left: 50%;
+    top: calc(var(--wrap) / 2);
+    width: 280px;
+    transform: translate(-50%, -80%);
+    filter: drop-shadow(0 6px 8px rgba(0,0,0,0.5));
+    pointer-events: none;
+  }
+  @media (max-width: 680px) {
+    .premiere { padding: 60px 16px 70px; }
+    .premiere-gift { --wrap: 18px; --ribbon: 22px; margin-top: 70px; }
+    .premiere-bow { width: 160px; }
+  }
 
   /* ---------- MANIFESTO STRIP ---------- */
   .manifesto {
@@ -656,11 +697,29 @@
 <!-- WORLD PREMIERE: TOY IN THE BOX VIDEO -->
 <div class="premiere" id="video">
   <div class="wrap">
-    <div class="premiere-kicker">&#9733; World Premiere &#9733;</div>
+    <div class="premiere-kicker">World Premiere</div>
     <h2 class="section-h">Toy in the <span class="accent">Box.</span></h2>
     <div class="premiere-sub">2026 Official Music Video &middot; Directed by <span class="director">Jacob Bell</span></div>
-    <div class="premiere-video">
-      <iframe src="https://www.youtube-nocookie.com/embed/Ruc9qy0RNlc?rel=0" title="Bad Santa and the Angry Elves &ndash; Toy in the Box (2026 Official Music Video, directed by Jacob Bell)" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+    <div class="premiere-gift">
+      <svg class="premiere-bow" viewBox="0 0 200 115" aria-hidden="true">
+        <defs>
+          <linearGradient id="bowGold" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#f8e3a0"/>
+            <stop offset="0.5" stop-color="#e2b955"/>
+            <stop offset="1" stop-color="#9c7426"/>
+          </linearGradient>
+        </defs>
+        <path d="M94,92 L72,114 L83,110 L89,115 L103,94 Z" fill="#b8892f"/>
+        <path d="M106,92 L128,114 L117,110 L111,115 L97,94 Z" fill="#b8892f"/>
+        <path d="M100,88 C64,26 12,4 8,42 C4,84 64,98 100,88 Z" fill="url(#bowGold)"/>
+        <path d="M100,88 C136,26 188,4 192,42 C196,84 136,98 100,88 Z" fill="url(#bowGold)"/>
+        <path d="M100,88 C76,50 36,34 30,54 C26,74 70,86 100,88 Z" fill="#7d5d1c" opacity="0.55"/>
+        <path d="M100,88 C124,50 164,34 170,54 C174,74 130,86 100,88 Z" fill="#7d5d1c" opacity="0.55"/>
+        <rect x="87" y="77" width="26" height="23" rx="8" fill="url(#bowGold)" stroke="#8f6a1f" stroke-width="1.5"/>
+      </svg>
+      <div class="premiere-video">
+        <iframe src="https://www.youtube-nocookie.com/embed/Ruc9qy0RNlc?rel=0" title="Bad Santa and the Angry Elves &ndash; Toy in the Box (2026 Official Music Video, directed by Jacob Bell)" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+      </div>
     </div>
   </div>
 </div>
