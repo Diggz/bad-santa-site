@@ -78,7 +78,6 @@
     + '<div class="footer-links">'
     + '<a href="https://www.facebook.com/BadSantaandTheAngryElves" target="_blank">Facebook</a>'
     + '<a href="https://www.instagram.com/badsantaandtheangryelves/" target="_blank">Instagram</a>'
-    + '<a href="https://x.com/BSantaAElves" target="_blank">Twitter</a>'
     + '<a href="epk.html">Listen</a>'
     + '<a href="buzz.html">Buzz</a>'
     + '<a href="/thenaughtylist">The Naughty List</a>'
