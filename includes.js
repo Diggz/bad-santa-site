@@ -86,7 +86,7 @@
     + '<a href="history.html">History &amp; Lore</a>'
     + '<a href="book.html">Book the Band</a>'
     + '</div>'
-    + '<div class="copyright">Bad Santa and the Angry Elves &middot; Orlando, FL &middot; est. 2010 &middot; Smells Like Christmas Spirit 2026</div>'
+    + '<div class="copyright">Bad Santa and the Angry Elves &middot; Orlando, FL &middot; est. 2010</div>'
     + '</footer>';
 
   /* --- Inject --- */
