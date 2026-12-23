@@ -233,7 +233,8 @@
   fieldset.invalid .choice { border-color: var(--blood); }
   fieldset.invalid .err { display: block; }
 
-  /* Show RSVP block */
+  /* Show RSVP block (hidden between shows: remove the hidden attribute on #rsvp-set to bring it back) */
+  .show-rsvp[hidden] { display: none !important; }
   .show-rsvp {
     border: 1px solid var(--gold);
     border-radius: 6px;
@@ -447,7 +448,7 @@
     <form id="naughty-form" novalidate>
 
       <!-- SHOW RSVP: free admission for Green Parrot 12/18 and Lucky Lure 12/20 -->
-      <fieldset class="show-rsvp" id="rsvp-set">
+      <fieldset class="show-rsvp" id="rsvp-set" hidden>
         <span id="rsvp" style="position:relative;top:-90px;"></span>
         <legend class="rsvp-head">RSVP for Free Admission</legend>
         <p class="rsvp-sub">Check one show or both. Your name goes on the door list.</p>
