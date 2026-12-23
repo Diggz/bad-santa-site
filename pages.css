@@ -1,0 +1,279 @@
+/* ========================================
+   Bad Santa — shared styles for History, Tour, Edinburgh and Booking pages
+   ======================================== */
+:root {
+  --black: #0a0a0a;
+  --bone: #ece4d6;
+  --bone-dim: #ccc5b8;
+  --blood: #c8242c;
+  --blood-dark: #8a161c;
+  --holly: #1f5f3a;
+  --gold: #d4a84a;
+  --line: rgba(236, 228, 214, 0.12);
+  --line-strong: rgba(236, 228, 214, 0.28);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--black);
+  color: var(--bone);
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 21px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+a { color: var(--blood); text-decoration: none; transition: color 0.2s; }
+a:hover { color: var(--bone); }
+::selection { background: var(--blood); color: var(--bone); }
+img { max-width: 100%; display: block; }
+
+/* ---------- HERO ---------- */
+.page-hero {
+  position: relative;
+  padding: 110px 40px 80px;
+  text-align: center;
+  border-bottom: 1px solid var(--line);
+  overflow: hidden;
+}
+.page-hero-bg {
+  position: absolute; inset: 0;
+  background-color: #1a1a1a;
+  background-size: cover;
+  background-position: center;
+  opacity: 0.28;
+}
+.page-hero-bg::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(180deg, rgba(10,10,10,0.2) 0%, rgba(10,10,10,0.85) 100%);
+}
+.page-hero-content { position: relative; z-index: 2; max-width: 860px; margin: 0 auto; }
+.kicker {
+  font-family: 'Oswald', sans-serif;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.22em;
+  font-size: 15px;
+  color: var(--gold);
+  margin-bottom: 18px;
+}
+.page-hero h1 {
+  font-family: 'Bungee Inline', 'Oswald', sans-serif;
+  font-size: clamp(36px, 6vw, 68px);
+  line-height: 1.05;
+  text-transform: uppercase;
+  color: var(--bone);
+  margin-bottom: 22px;
+}
+.page-hero h1 .accent, .section-h .accent { color: var(--blood); }
+.page-hero .lede {
+  font-size: clamp(19px, 2.2vw, 24px);
+  color: var(--bone-dim);
+  max-width: 700px;
+  margin: 0 auto;
+}
+.facts-line {
+  margin-top: 26px;
+  font-family: 'Oswald', sans-serif;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-size: clamp(13px, 1.5vw, 16px);
+  color: var(--bone);
+}
+.hero-btn {
+  display: inline-block;
+  margin-top: 30px;
+  font-family: 'Oswald', sans-serif;
+  font-weight: 700;
+  font-size: 15px;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  background: var(--blood);
+  color: var(--bone);
+  padding: 14px 28px;
+  border: 2px solid var(--blood);
+  border-radius: 4px;
+}
+.hero-btn:hover { background: transparent; color: var(--blood); }
+
+/* ---------- SECTIONS ---------- */
+.block { padding: 90px 40px; border-bottom: 1px solid var(--line); }
+.block .wrap { max-width: 1100px; margin: 0 auto; }
+.block.narrow .wrap { max-width: 780px; }
+.section-h {
+  font-family: 'Bungee Inline', 'Oswald', sans-serif;
+  font-size: clamp(32px, 4.6vw, 56px);
+  line-height: 1.05;
+  text-transform: uppercase;
+  color: var(--bone);
+  margin-bottom: 28px;
+}
+.section-intro { color: var(--bone-dim); font-size: 22px; max-width: 720px; margin-bottom: 40px; }
+.prose p { margin-bottom: 18px; font-size: 22px; }
+.prose p.big { font-size: clamp(24px, 2.6vw, 30px); line-height: 1.4; color: var(--bone); }
+.prose strong { color: var(--bone); }
+.prose em { color: var(--gold); font-style: italic; }
+.prose a { border-bottom: 1px solid var(--line-strong); }
+.signoff {
+  margin-top: 26px;
+  font-family: 'Oswald', sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-size: 15px;
+  color: var(--bone-dim);
+}
+
+/* ---------- COLLECTION CARDS ---------- */
+.collection-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 28px;
+}
+.collection {
+  display: block;
+  background: rgba(236, 228, 214, 0.04);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+  color: var(--bone);
+  transition: border-color 0.25s, transform 0.2s;
+}
+.collection:hover { border-color: var(--blood); transform: translateY(-3px); color: var(--bone); }
+.collection-img { aspect-ratio: 16 / 10; background: #1a1a1a center/cover no-repeat; }
+.collection-body { padding: 24px 26px 28px; }
+.collection-tag {
+  font-family: 'Oswald', sans-serif; font-weight: 600; text-transform: uppercase;
+  letter-spacing: 0.18em; font-size: 13px; color: var(--gold); margin-bottom: 8px;
+}
+.collection-title {
+  font-family: 'Bungee Inline', 'Oswald', sans-serif; font-size: 26px; line-height: 1.1;
+  text-transform: uppercase; margin-bottom: 10px;
+}
+.collection-desc { color: var(--bone-dim); font-size: 19px; }
+.collection-link {
+  margin-top: 16px; font-family: 'Oswald', sans-serif; font-weight: 600; text-transform: uppercase;
+  letter-spacing: 0.14em; font-size: 14px; color: var(--blood);
+}
+
+/* ---------- TIMELINE ---------- */
+.timeline { list-style: none; border-left: 2px solid var(--blood); margin-left: 8px; }
+.timeline li { position: relative; padding: 0 0 30px 34px; }
+.timeline li::before {
+  content: ''; position: absolute; left: -8px; top: 9px; width: 14px; height: 14px;
+  border-radius: 50%; background: var(--black); border: 2px solid var(--blood);
+}
+.timeline li.lit::before { background: var(--blood); }
+.tl-year { font-family: 'Bungee Inline', 'Oswald', sans-serif; font-size: 26px; color: var(--bone); line-height: 1.2; }
+.tl-title { font-family: 'Oswald', sans-serif; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; font-size: 18px; color: var(--gold); }
+.tl-note { color: var(--bone-dim); font-size: 19px; }
+.tl-note a { border-bottom: 1px solid var(--line-strong); }
+.tl-row { display: flex; gap: 22px; align-items: flex-start; }
+.tl-thumb { width: 92px; flex: 0 0 92px; border-radius: 4px; border: 1px solid var(--line); }
+
+/* ---------- SHOW LIST ---------- */
+.show-list { list-style: none; border-top: 1px solid var(--line-strong); }
+.show {
+  display: grid;
+  grid-template-columns: 150px 1fr 200px;
+  gap: 24px;
+  padding: 22px 0;
+  border-bottom: 1px solid var(--line);
+  align-items: start;
+}
+.show-date { font-family: 'Oswald', sans-serif; text-transform: uppercase; line-height: 1.1; color: var(--bone-dim); font-size: 14px; letter-spacing: 0.14em; }
+.show-date b { display: block; font-family: 'Bungee Inline', sans-serif; font-weight: 400; font-size: 28px; color: var(--bone); letter-spacing: 0; }
+.show-venue { font-family: 'Oswald', sans-serif; font-weight: 600; font-size: 22px; text-transform: uppercase; letter-spacing: 0.05em; }
+.show-note { display: block; font-size: 18px; color: var(--bone-dim); font-style: italic; margin-top: 4px; }
+.show-note.gold { color: var(--gold); font-style: normal; font-family: 'Oswald', sans-serif; font-size: 14px; text-transform: uppercase; letter-spacing: 0.12em; }
+.show-city { font-family: 'Oswald', sans-serif; font-size: 15px; text-transform: uppercase; letter-spacing: 0.16em; color: var(--bone-dim); text-align: right; padding-top: 4px; }
+
+/* ---------- FACT TABLE ---------- */
+.fact-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); }
+.fact { background: var(--black); padding: 22px 24px; }
+.fact-label { font-family: 'Oswald', sans-serif; font-weight: 500; text-transform: uppercase; letter-spacing: 0.18em; font-size: 13px; color: var(--blood); margin-bottom: 6px; }
+.fact-value { font-family: 'Oswald', sans-serif; font-weight: 600; font-size: 21px; text-transform: uppercase; letter-spacing: 0.04em; line-height: 1.25; }
+
+/* ---------- CAST ---------- */
+.cast-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 32px; }
+.cast { border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: rgba(236, 228, 214, 0.03); }
+.cast.director { border-color: var(--gold); }
+.cast-photo { aspect-ratio: 1 / 1; background: #1a1a1a center/cover no-repeat; }
+.cast-body { padding: 22px 24px 26px; }
+.cast-char { font-family: 'Bungee Inline', 'Oswald', sans-serif; font-size: 25px; line-height: 1.1; text-transform: uppercase; }
+.cast-real { font-family: 'Oswald', sans-serif; font-weight: 600; font-size: 17px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--gold); margin-top: 6px; }
+.cast-role { font-family: 'Oswald', sans-serif; font-size: 14px; text-transform: uppercase; letter-spacing: 0.16em; color: var(--blood); margin-top: 4px; }
+.cast-bio { margin-top: 12px; font-size: 18px; color: var(--bone-dim); }
+
+/* ---------- QUOTES ---------- */
+.quote-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 26px; }
+.quote { padding: 28px 30px; border-left: 3px solid var(--blood); background: rgba(236, 228, 214, 0.03); }
+.quote-text { font-style: italic; font-size: 24px; line-height: 1.35; margin-bottom: 14px; }
+.quote-src { font-family: 'Oswald', sans-serif; font-weight: 500; text-transform: uppercase; letter-spacing: 0.14em; font-size: 14px; color: var(--bone-dim); }
+.quote-src a { color: var(--bone-dim); border-bottom: 1px solid var(--line-strong); }
+.source-note { margin-top: 22px; font-size: 17px; color: var(--bone-dim); font-style: italic; }
+
+/* ---------- VIDEO ---------- */
+.video-frame { position: relative; aspect-ratio: 16 / 9; background: #000; border: 1px solid var(--line-strong); box-shadow: 0 0 0 3px var(--blood-dark); }
+.video-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.video-caption { margin-top: 14px; font-family: 'Oswald', sans-serif; text-transform: uppercase; letter-spacing: 0.12em; font-size: 14px; color: var(--bone-dim); text-align: center; }
+
+/* ---------- EVENT TYPES (BOOKING) ---------- */
+.type-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 22px; }
+.type { padding: 26px 26px 28px; border: 1px solid var(--line); border-top: 3px solid var(--blood); border-radius: 6px; background: rgba(236, 228, 214, 0.03); }
+.type h3 { font-family: 'Oswald', sans-serif; font-weight: 700; font-size: 21px; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 8px; }
+.type p { font-size: 18px; color: var(--bone-dim); line-height: 1.45; }
+.proof-list { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px 40px; }
+.proof-list li { padding-left: 26px; position: relative; font-size: 20px; }
+.proof-list li::before { content: '\2605'; position: absolute; left: 0; top: 2px; color: var(--gold); font-size: 15px; }
+.proof-list a { border-bottom: 1px solid var(--line-strong); }
+
+/* ---------- FORM ---------- */
+.form-wrap { max-width: 760px; margin: 0 auto; }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 22px; }
+.field { display: flex; flex-direction: column; }
+.field.full { grid-column: 1 / -1; }
+.field label { font-family: 'Oswald', sans-serif; font-weight: 500; text-transform: uppercase; letter-spacing: 0.14em; font-size: 13px; color: var(--bone-dim); margin-bottom: 7px; }
+.field label .req { color: var(--blood); }
+.field input, .field select, .field textarea {
+  font-family: 'Oswald', sans-serif; font-size: 17px; color: var(--bone);
+  background: rgba(236, 228, 214, 0.05); border: 1px solid var(--line-strong); border-radius: 4px;
+  padding: 12px 14px; width: 100%;
+}
+.field input, .field select, .field textarea { color-scheme: dark; }
+.field textarea { min-height: 140px; resize: vertical; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 19px; }
+.field select option { background: #161616; color: var(--bone); }
+.field input:focus, .field select:focus, .field textarea:focus { outline: none; border-color: var(--gold); }
+.hidden-field { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+.form-submit {
+  margin-top: 26px; font-family: 'Oswald', sans-serif; font-weight: 700; font-size: 16px; text-transform: uppercase;
+  letter-spacing: 0.16em; background: var(--blood); color: var(--bone); border: 2px solid var(--blood);
+  padding: 15px 34px; border-radius: 4px; cursor: pointer;
+}
+.form-submit:hover { background: transparent; color: var(--blood); }
+.form-submit[disabled] { opacity: 0.6; cursor: wait; }
+.form-note { margin-top: 16px; font-size: 17px; color: var(--bone-dim); font-style: italic; }
+.form-status { margin-top: 18px; font-family: 'Oswald', sans-serif; font-size: 16px; letter-spacing: 0.04em; }
+.form-status.err { color: #ff6b6b; }
+.form-thanks { display: none; text-align: center; padding: 50px 20px; border: 1px solid var(--gold); border-radius: 8px; }
+.form-thanks h3 { font-family: 'Bungee Inline', sans-serif; font-size: 34px; text-transform: uppercase; margin-bottom: 12px; }
+
+/* ---------- BACK LINKS ---------- */
+.crumbs { font-family: 'Oswald', sans-serif; text-transform: uppercase; letter-spacing: 0.16em; font-size: 13px; color: var(--bone-dim); margin-bottom: 22px; }
+.crumbs a { color: var(--bone-dim); border-bottom: 1px solid var(--line-strong); }
+.next-links { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; }
+.next-links a {
+  font-family: 'Oswald', sans-serif; font-weight: 600; text-transform: uppercase; letter-spacing: 0.14em; font-size: 14px;
+  color: var(--bone); border: 1px solid var(--line-strong); padding: 12px 20px; border-radius: 4px;
+}
+.next-links a:hover { border-color: var(--blood); color: var(--blood); }
+
+@media (max-width: 760px) {
+  .page-hero { padding: 80px 20px 60px; }
+  .block { padding: 64px 20px; }
+  .show { grid-template-columns: 1fr; gap: 6px; }
+  .show-city { text-align: left; padding-top: 0; }
+  .form-grid { grid-template-columns: 1fr; }
+  .tl-thumb { width: 64px; flex-basis: 64px; }
+  .quote-text { font-size: 21px; }
+}

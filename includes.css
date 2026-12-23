@@ -215,6 +215,12 @@ footer .footer-links a:hover { color: var(--bone); }
 }
 
 /* ---------- RESPONSIVE NAV ---------- */
+.topbar-brand, .topbar-links a { white-space: nowrap; }
+/* Too many links to fit in one row below ~1320px: switch to the hamburger menu */
+@media (max-width: 1320px) {
+  .topbar-links { display: none; }
+  .hamburger { display: block; }
+}
 @media (max-width: 880px) {
   .topbar { padding: 12px 20px; }
   .topbar-brand { font-size: 11px; letter-spacing: 0.12em; }
