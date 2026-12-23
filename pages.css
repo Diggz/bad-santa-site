@@ -296,3 +296,28 @@ img { max-width: 100%; height: auto; display: block; }
 .special ul.when b { font-family: 'Oswald', sans-serif; font-weight: 600; font-size: 15px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold); padding-top: 3px; }
 .special .gallery { grid-template-columns: repeat(2, 1fr); }
 @media (max-width: 860px) { .special { grid-template-columns: 1fr; gap: 24px; } }
+
+/* prev / next pager */
+.crumb-step { margin-left: 18px; white-space: nowrap; }
+.crumb-step a { margin-right: 14px; color: var(--gold); border-bottom-color: rgba(212,168,74,.4); }
+.pager { display: grid; grid-template-columns: 1fr auto 1fr; gap: 14px; align-items: stretch; }
+.pager a { display: flex; flex-direction: column; justify-content: center; gap: 6px; padding: 16px 20px; border: 1px solid var(--line-strong); color: var(--bone); text-decoration: none; transition: border-color .2s, color .2s; }
+.pager a:hover { border-color: var(--blood); }
+.pager-prev { text-align: left; align-items: flex-start; }
+.pager-next { text-align: right; align-items: flex-end; }
+.pager-dir { font-family: 'Oswald', sans-serif; text-transform: uppercase; letter-spacing: .16em; font-size: 12px; color: var(--gold); }
+.pager-title { font-family: 'Oswald', sans-serif; text-transform: uppercase; letter-spacing: .04em; font-size: 17px; line-height: 1.25; }
+.pager-all { font-family: 'Oswald', sans-serif; text-transform: uppercase; letter-spacing: .14em; font-size: 13px; align-items: center; text-align: center; color: var(--bone-dim) !important; }
+@media (max-width: 700px) {
+  .pager { grid-template-columns: 1fr 1fr; }
+  .pager-all { grid-column: 1 / -1; order: 3; }
+  .pager-empty { display: none; }
+  .crumb-step { display: block; margin: 10px 0 0; }
+}
+
+.timeline li.tl-special { padding-bottom: 24px; }
+.timeline li.tl-special::before { transform: scale(.6); }
+.tl-when { font-family: 'Oswald', sans-serif; text-transform: uppercase; letter-spacing: .16em; font-size: 12px; color: var(--bone-dim); margin-bottom: 2px; }
+.tl-special .tl-title { font-size: 15px; }
+.tl-special .tl-note { font-size: 17px; }
+.tl-title a { color: inherit; }
