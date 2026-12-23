@@ -555,7 +555,7 @@
   /* ---------- ARCHIVE STRIP ---------- */
   .poster-grid {
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: repeat(6, 1fr);
     gap: 12px;
     margin-top: 32px;
   }
@@ -565,6 +565,9 @@
     overflow: hidden;
     transition: transform 0.2s, border-color 0.2s;
   }
+  a.poster { display:block; color:inherit; text-decoration:none; }
+  .archive-more { text-align:center; margin-top:22px; font-family:'Oswald',sans-serif; letter-spacing:.12em; text-transform:uppercase; font-size:14px; }
+  .archive-more a { color: var(--gold); text-decoration:none; border-bottom:1px solid currentColor; }
   .poster:hover { transform: translateY(-3px); border-color: var(--blood); }
   .poster-img {
     aspect-ratio: 1/1;
@@ -579,10 +582,12 @@
   .poster-img[data-year="2019"] { background-image: url('posters/poster-2019.jpg'); }
   .poster-img[data-year="2020a"] { background-image: url('posters/poster-2020a.jpg'); }
   .poster-img[data-year="2020b"] { background-image: url('posters/poster-2020b.jpg'); }
+  .poster-img[data-year="2021"] { background-image: url('posters/poster-2021.jpg'); }
   .poster-img[data-year="2022"] { background-image: url('posters/poster-2022.jpg'); }
   .poster-img[data-year="2023"] { background-image: url('posters/poster-2023.jpg'); }
   .poster-img[data-year="2024"] { background-image: url('posters/poster-2024.jpg'); }
   .poster-img[data-year="2025"] { background-image: url('posters/poster-2025.jpg'); }
+  .poster-img[data-year="2026"] { background-image: url('posters/poster-2026.jpg?v=6'); }
   .poster-meta {
     padding: 8px 10px;
     border-left: 2px solid var(--blood);
@@ -649,7 +654,7 @@
     .hero-text { text-align: center; }
     .hero-poster { max-width: 520px; margin: 0 auto; }
     section { padding: 70px 24px; }
-    .poster-grid { grid-template-columns: repeat(2, 1fr); }
+    .poster-grid { grid-template-columns: repeat(3, 1fr); }
     .voices { padding: 60px 24px; }
     .final-cta { padding: 70px 24px; }
   }
@@ -879,47 +884,56 @@
     <h2 class="section-h">16+ Years. Countless <span class="accent">Sleighs.</span></h2>
 
     <div class="poster-grid">
-      <div class="poster">
+      <a class="poster" href="tour-2016.html">
         <div class="poster-img" data-year="2016"></div>
         <div class="poster-meta"><div class="poster-year">2016</div><div class="poster-title">For Those About to Wrap</div></div>
-      </div>
-      <div class="poster">
+      </a>
+      <a class="poster" href="tour-2017.html">
         <div class="poster-img" data-year="2017"></div>
         <div class="poster-meta"><div class="poster-year">2017</div><div class="poster-title">Houses of the Holly</div></div>
-      </div>
-      <div class="poster">
+      </a>
+      <a class="poster" href="tour-2018.html">
         <div class="poster-img" data-year="2018"></div>
         <div class="poster-meta"><div class="poster-year">2018</div><div class="poster-title">Shout at the Kringle</div></div>
-      </div>
-      <div class="poster">
+      </a>
+      <a class="poster" href="tour-2019.html">
         <div class="poster-img" data-year="2019"></div>
         <div class="poster-meta"><div class="poster-year">2019</div><div class="poster-title">The Christmas Tree</div></div>
-      </div>
-      <div class="poster">
+      </a>
+      <a class="poster" href="specials.html">
         <div class="poster-img" data-year="2020a"></div>
         <div class="poster-meta"><div class="poster-year">2020</div><div class="poster-title">Deck the Wall</div></div>
-      </div>
-      <div class="poster">
+      </a>
+      <a class="poster" href="tour-2020.html">
         <div class="poster-img" data-year="2020b"></div>
         <div class="poster-meta"><div class="poster-year">2020</div><div class="poster-title">Flyin' with the Kringle</div></div>
-      </div>
-      <div class="poster">
+      </a>
+      <a class="poster" href="tour-2021.html">
+        <div class="poster-img" data-year="2021"></div>
+        <div class="poster-meta"><div class="poster-year">2021</div><div class="poster-title">Sympathy for the Kringle</div></div>
+      </a>
+      <a class="poster" href="tour-2022.html">
         <div class="poster-img" data-year="2022"></div>
         <div class="poster-meta"><div class="poster-year">2022</div><div class="poster-title">A Very Bowie Xmas</div></div>
-      </div>
-      <div class="poster">
+      </a>
+      <a class="poster" href="tour-2023.html">
         <div class="poster-img" data-year="2023"></div>
         <div class="poster-meta"><div class="poster-year">2023</div><div class="poster-title">When Elves Cry</div></div>
-      </div>
-      <div class="poster">
+      </a>
+      <a class="poster" href="tour-2024.html">
         <div class="poster-img" data-year="2024"></div>
         <div class="poster-meta"><div class="poster-year">2024</div><div class="poster-title">No Sleep 'Til Christmas</div></div>
-      </div>
-      <div class="poster">
+      </a>
+      <a class="poster" href="tour-2025.html">
         <div class="poster-img" data-year="2025"></div>
         <div class="poster-meta"><div class="poster-year">2025</div><div class="poster-title">Blizzard of Claus</div></div>
-      </div>
+      </a>
+      <a class="poster" href="tour-2026.html">
+        <div class="poster-img" data-year="2026"></div>
+        <div class="poster-meta"><div class="poster-year">2026</div><div class="poster-title">Smells Like Christmas Spirit</div></div>
+      </a>
     </div>
+    <p class="archive-more"><a href="history.html#every-sleigh">Every tour since 2010 &rarr;</a></p>
 
     <!-- Spotify embeds -->
     <div class="archive-listen">
