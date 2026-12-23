@@ -26,7 +26,7 @@ body {
 a { color: var(--blood); text-decoration: none; transition: color 0.2s; }
 a:hover { color: var(--bone); }
 ::selection { background: var(--blood); color: var(--bone); }
-img { max-width: 100%; display: block; }
+img { max-width: 100%; height: auto; display: block; }
 
 /* ---------- HERO ---------- */
 .page-hero {
@@ -59,7 +59,8 @@ img { max-width: 100%; display: block; }
 }
 .page-hero h1 {
   font-family: 'Bungee Inline', 'Oswald', sans-serif;
-  font-size: clamp(36px, 6vw, 68px);
+  font-size: clamp(32px, 5.4vw, 64px);
+  overflow-wrap: break-word;
   line-height: 1.05;
   text-transform: uppercase;
   color: var(--bone);
