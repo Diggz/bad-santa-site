@@ -216,8 +216,8 @@ footer .footer-links a:hover { color: var(--bone); }
 
 /* ---------- RESPONSIVE NAV ---------- */
 .topbar-brand, .topbar-links a { white-space: nowrap; }
-/* Too many links to fit in one row below ~1320px: switch to the hamburger menu */
-@media (max-width: 1320px) {
+/* Too many links to fit in one row below ~1260px: switch to the hamburger menu */
+@media (max-width: 1260px) {
   .topbar-links { display: none; }
   .hamburger { display: block; }
 }
