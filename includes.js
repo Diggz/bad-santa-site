@@ -124,3 +124,110 @@
     }
   };
 })();
+
+/* ========================================
+   Photo viewer: opens linked photos on the page with close, prev/next, swipe.
+   Applies to any link to an image file that wraps an <img> (galleries, tour posters).
+   The home page poster has its own lightbox and is left alone.
+   ======================================== */
+(function () {
+  var links = [], seen = {}, thumbs = document.querySelectorAll('a[href] > img');
+  Array.prototype.forEach.call(thumbs, function (img) {
+    var a = img.parentNode;
+    if (a.classList.contains('hero-poster-link') || !/\.(jpe?g|png|webp|gif)$/i.test(a.pathname)) return;
+    if (!(a.href in seen)) { seen[a.href] = links.length; links.push(a); }
+    a.addEventListener('click', function (e) {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      open(seen[a.href], a);
+    });
+  });
+  if (!links.length) return;
+
+  var many = links.length > 1, index = 0, opener = null, isOpen = false, startX = null, startY = 0, swiped = false;
+  var box = document.createElement('div');
+  box.className = 'pv';
+  box.setAttribute('role', 'dialog');
+  box.setAttribute('aria-modal', 'true');
+  box.setAttribute('aria-label', 'Photo viewer');
+  box.innerHTML = '<div class="pv-bar"><span class="pv-count" aria-live="polite"></span>'
+    + '<button type="button" class="pv-close"><span aria-hidden="true">&times;</span> Close</button></div>'
+    + '<div class="pv-stage"><img alt=""><p class="pv-error" hidden>This photo didn&rsquo;t load.</p></div>'
+    + (many ? '<div class="pv-nav"><button type="button" class="pv-prev" aria-label="Previous photo">&larr; Prev</button>'
+    + '<button type="button" class="pv-next" aria-label="Next photo">Next &rarr;</button></div>' : '');
+  document.body.appendChild(box);
+  var photo = box.querySelector('img'), count = box.querySelector('.pv-count'), error = box.querySelector('.pv-error');
+  var closeBtn = box.querySelector('.pv-close');
+
+  photo.onload = function () { photo.classList.add('ready'); };
+  photo.onerror = function () { error.hidden = false; };
+
+  function show(i) {
+    index = (i + links.length) % links.length;
+    error.hidden = true;
+    photo.classList.remove('ready');
+    photo.alt = links[index].querySelector('img').alt;
+    photo.src = links[index].href;
+    count.textContent = many ? (index + 1) + ' of ' + links.length : '';
+    if (many) [1, -1].forEach(function (d) {
+      new Image().src = links[(index + d + links.length) % links.length].href;
+    });
+  }
+  function open(i, from) {
+    if (isOpen) return;
+    isOpen = true;
+    opener = from;
+    show(i);
+    box.classList.add('open');
+    document.documentElement.classList.add('pv-lock');
+    /* So the phone's Back button closes the photo instead of leaving the page */
+    history.pushState({ photoViewer: true }, '');
+    closeBtn.focus({ preventScroll: true });
+  }
+  function hide() {
+    if (!isOpen) return;
+    isOpen = false;
+    box.classList.remove('open');
+    document.documentElement.classList.remove('pv-lock');
+    if (opener) opener.focus({ preventScroll: true });
+  }
+  function close() {
+    if (!isOpen) return;
+    hide();
+    if (history.state && history.state.photoViewer) history.back();
+  }
+
+  window.addEventListener('popstate', hide);
+  closeBtn.addEventListener('click', close);
+  if (many) {
+    box.querySelector('.pv-prev').addEventListener('click', function () { show(index - 1); });
+    box.querySelector('.pv-next').addEventListener('click', function () { show(index + 1); });
+  }
+  /* Tapping the dark area around the photo closes it */
+  box.querySelector('.pv-stage').addEventListener('click', function (e) {
+    if (e.target !== photo && !swiped) close();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (!isOpen) return;
+    if (e.key === 'Escape') close();
+    else if (e.key === 'ArrowLeft' && many) show(index - 1);
+    else if (e.key === 'ArrowRight' && many) show(index + 1);
+    else if (e.key === 'Tab') {
+      var b = box.querySelectorAll('button'), last = b[b.length - 1];
+      if (e.shiftKey && document.activeElement === b[0]) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); b[0].focus(); }
+    }
+  });
+  box.addEventListener('touchstart', function (e) {
+    var zoomed = window.visualViewport && window.visualViewport.scale > 1.05;
+    swiped = false;
+    startX = (e.touches.length === 1 && !zoomed) ? e.touches[0].clientX : null;
+    startY = e.touches[0].clientY;
+  }, { passive: true });
+  box.addEventListener('touchend', function (e) {
+    if (startX === null || !many) return;
+    var dx = e.changedTouches[0].clientX - startX, dy = e.changedTouches[0].clientY - startY;
+    startX = null;
+    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.3) { swiped = true; show(index + (dx < 0 ? 1 : -1)); }
+  }, { passive: true });
+})();
