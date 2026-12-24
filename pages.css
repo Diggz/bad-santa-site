@@ -289,7 +289,7 @@ img { max-width: 100%; height: auto; display: block; }
 /* ---------- SPECIALS ---------- */
 .special { display: grid; grid-template-columns: 1fr 1.2fr; gap: 40px; align-items: start; }
 .special + .special { margin-top: 56px; padding-top: 56px; border-top: 1px solid var(--line); }
-.special h3 { font-family: 'Bungee Inline', 'Oswald', sans-serif; font-size: clamp(24px, 3vw, 34px); line-height: 1.1; text-transform: uppercase; margin-bottom: 14px; }
+.special h2 { font-family: 'Bungee Inline', 'Oswald', sans-serif; font-size: clamp(24px, 3vw, 34px); line-height: 1.1; text-transform: uppercase; margin-bottom: 14px; }
 .special p { font-size: 20px; color: var(--bone-dim); margin-bottom: 14px; }
 .special ul.when { list-style: none; border-top: 1px solid var(--line-strong); }
 .special ul.when li { display: grid; grid-template-columns: 110px 1fr; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 19px; }
